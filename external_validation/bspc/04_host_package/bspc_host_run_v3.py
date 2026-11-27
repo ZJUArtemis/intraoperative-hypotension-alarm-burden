@@ -1,3 +1,6 @@
+# v3 reviewable copy of bspc_host_run.py (2026-11-16, Asia/Shanghai).
+# Historical bspc_host_run.py in this directory is unchanged.
+# Only the recal_a/recal_b export mapping is corrected; R2 performance still uses (a2, b2).
 # -*- coding: utf-8 -*-
 """
 bspc_host_run.py | Topic 1 (1015_v1) | MOVER host driver for BSPC Experiments A-D.
@@ -30,9 +33,9 @@ Analyses:
      contrast XGBoost - MAP-only and every secondary contrast, at each budget.
 
 USAGE (repo root on the host):
-  python bspc/04_host_package/bspc_host_run.py \
+  python external_validation/bspc/04_host_package/bspc_host_run.py \
       --datasets outputs/mover_datasets.pkl \
-      --models_bspc bspc/models_bspc \
+      --models_bspc external_validation/bspc/models_bspc \
       --models_frozen models \
       --out outputs/bspc_host_return
 
@@ -49,8 +52,8 @@ HERE = Path(__file__).resolve().parent
 # Shared library sits next to this file in the host package.
 sys.path.insert(0, str(HERE))
 # common/ lives at src/common. In the shipped package it sits next to this file
-# (HERE/src); in the repo it is two levels up (repo_root/src). Add whichever exists.
-for _cand in (HERE / "src", HERE.parent.parent / "src"):
+# (HERE/src), in the current repository root, or in the earlier package layout.
+for _cand in (HERE / "src", HERE.parents[2] / "src", HERE.parents[1] / "src"):
     if (_cand / "common").is_dir():
         sys.path.insert(0, str(_cand))
         break
@@ -60,6 +63,7 @@ from common.windows import build_dataset
 from common import predictors as P
 from common import alarm_eval as AE
 import bspc_evallib as EV
+from common.recal_export import recal_export_fields  # v3 export mapping; historical file unchanged
 
 SUPPRESS_N = 5
 NAMES = ["map_only", "trend_lr", "xgboost", "sequence"]
@@ -189,10 +193,14 @@ def main():
             for strat, pp in [("Z", pt[nm]),
                               ("R1", EV.expit(a + EV.logit(pt[nm]))),
                               ("R2", EV.expit(a2 + b2 * EV.logit(pt[nm])))]:
+                # v3: export coefficients for the strategy actually applied.
+                # Historical bspc_host_run.py wrote R1 intercept `a` into recal_a for every
+                # strategy, including Z and R2. R2 probabilities below still use (a2, b2).
+                exp = recal_export_fields(strat, a, a2, b2)
                 r = EV.discrim_calib_row(ds_test["y"], pp)
                 r.update({"center": "MOVER", "model": nm, "variant": variant,
                           "strategy": strat, "recal_fit_set": "cal",
-                          "recal_a": round(a, 4), "recal_b": round(b2, 4) if strat == "R2" else 1.0})
+                          "recal_a": exp["recal_a"], "recal_b": exp["recal_b"]})
                 rows.append(r)
     pd.DataFrame(rows).to_csv(out / "table_transport_calibration_mover.csv", index=False)
     log("wrote C table")

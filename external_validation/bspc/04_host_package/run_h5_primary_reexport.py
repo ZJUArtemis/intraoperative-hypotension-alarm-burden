@@ -37,6 +37,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+PACKAGE_ROOT = HERE.parents[2]
 ISOL = HERE.parent
 
 
@@ -57,8 +58,13 @@ def sha256_file(p: Path):
 def setup_paths(args):
     pkg = Path(args.code_package).resolve()
     sys.path.insert(0, str(pkg / "src"))
-    sys.path.insert(0, str(pkg / "bspc" / "04_host_package"))
-    adapter = (ISOL / "air_adapter_v3_20261116").resolve()
+    host_driver = pkg / "external_validation" / "bspc" / "04_host_package"
+    if not host_driver.is_dir():
+        host_driver = pkg / "bspc" / "04_host_package"
+    sys.path.insert(0, str(host_driver))
+    adapter = pkg / "external_validation" / "air_local_adapter_v3_20261116"
+    if not adapter.is_dir():
+        adapter = ISOL / "air_adapter_v3_20261116"
     sys.path.insert(0, str(adapter))
     # also allow historical host package src if v3 package not fully present
     hist = Path(args.hist_package).resolve() if args.hist_package else None
@@ -236,7 +242,7 @@ def compare_frames(new, hist, keys, id_cols):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--code-package", default=os.environ.get("BJAN_CODE_PACKAGE", ""))
+    ap.add_argument("--code-package", default=os.environ.get("BJAN_CODE_PACKAGE") or str(PACKAGE_ROOT))
     ap.add_argument("--hist-package", default=os.environ.get("BJAN_HIST_HOST_PACKAGE", ""))
     ap.add_argument("--cache", default=os.environ.get("BJAN_AIR_CACHE", ""))
     ap.add_argument("--datasets", default=os.environ.get("BJAN_DATASETS_PKL", ""))

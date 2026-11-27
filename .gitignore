@@ -3,7 +3,7 @@ __pycache__/
 .venv/
 .DS_Store
 /config/paths.yaml
-/recovered_historical_mover_pipeline/phase0c/config/paths.yaml
+/mover_preprocessing/phase0c/config/paths.yaml
 data/
 outputs/
 logs/

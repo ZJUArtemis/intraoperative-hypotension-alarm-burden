@@ -22,7 +22,7 @@ Experiment D  robustness: strict vs ffill1 input scheme; current-MAP strata;
               silence 5/10/15; two-consecutive-high confirmation. All strategy
               choices made on VAL and applied once to TEST.
 
-Outputs -> bspc/03_local_results/tables/*.csv (+ figures/*.pdf via bspc_05_figures)
+Outputs -> external_validation/bspc/03_local_results/tables/*.csv (+ figures/*.pdf via bspc_05_figures)
 """
 import sys, json, argparse, logging, time
 from datetime import datetime
@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
+REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 
@@ -49,9 +49,9 @@ RAW_ROOTS = [Path("path/to/vitaldb_open_dataset"),
              Path("path/to/other_physionet_mirror")]
 DATA = REPO / "data"
 MODELS_FROZEN = REPO / "models"                 # weighted (KJA) H=5
-MODELS_BSPC = REPO / "bspc" / "models_bspc"     # unweighted per horizon
-OUT = REPO / "bspc" / "03_local_results" / "tables"
-LOGDIR = REPO / "bspc" / "03_local_results" / "logs"
+MODELS_BSPC = REPO / "external_validation" / "bspc" / "models_bspc"     # unweighted per horizon
+OUT = REPO / "external_validation" / "bspc" / "03_local_results" / "tables"
+LOGDIR = REPO / "external_validation" / "bspc" / "03_local_results" / "logs"
 NAMES = ["map_only", "trend_lr", "xgboost", "sequence"]
 
 

@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 """New 2026-11-16 Air adapter. Historical run_local.py is not modified.
 
-Explicitly binds the v3 host driver (R2 export mapping). See
-CHANGES_ADAPTER_v3.md. Intended for a later full host run if needed.
-The primary H5 re-export uses scripts/run_h5_primary_reexport.py and
+Explicitly binds the v3 host driver (R2 export mapping). Intended for a later full host run if needed.
+The primary H5 re-export uses bspc/04_host_package/run_h5_primary_reexport.py and
 does not require this file to overwrite any historical entry point.
 """
 import os, sys, logging, ctypes, subprocess
@@ -11,10 +10,12 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-# package root may be this isol, or an explicit BJAN_CODE_PACKAGE
-PKG = Path(os.environ.get("BJAN_CODE_PACKAGE", HERE.parents[1] if (HERE.parents[1] / "bspc").exists() else HERE.parent))
+PKG = Path(os.environ.get("BJAN_CODE_PACKAGE") or HERE.parents[1])
+HOST_DRIVER = PKG / "external_validation" / "bspc" / "04_host_package"
+if not HOST_DRIVER.is_dir():
+    HOST_DRIVER = PKG / "bspc" / "04_host_package"
 sys.path.insert(0, str(PKG / "src"))
-sys.path.insert(0, str(PKG / "bspc" / "04_host_package"))
+sys.path.insert(0, str(HOST_DRIVER))
 sys.path.insert(0, str(HERE))
 
 # Explicit new-driver import (not bspc_host_run).
@@ -129,7 +130,7 @@ def attach_native_simulator(dylib_path: Path):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     print("This file is the v3 adapter binder, not the primary H5 re-export entry point.")
-    print("Use scripts/run_h5_primary_reexport.py on the Air machine.")
+    print("Use bspc/04_host_package/run_h5_primary_reexport.py on the Air machine.")
     print("Imported driver:", getattr(D, "__file__", D))
     _maybe_patch_ffill(False)
     _, rec = resolve_simulator()

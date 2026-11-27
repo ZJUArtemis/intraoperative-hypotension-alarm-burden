@@ -30,7 +30,7 @@ WHAT IT DOES (no retraining, no edit to any frozen file)
 All alarm logic is the frozen EV.prepare_cases / EV._sim_prepared path, so every number
 is produced by the same code as the published internal and external tables.
 
-Outputs -> bspc/03_local_results/tables/
+Outputs -> external_validation/bspc/03_local_results/tables/
     table_operating_curve_vitaldb.csv
     table_monotonicity_vitaldb.csv
     table_burden_matched_vitaldb.csv
@@ -53,7 +53,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent.parent  # adjust as needed for deployment context
+REPO = HERE.parents[3]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 
@@ -72,9 +72,9 @@ RAW_ROOTS = [
     Path("path/to/MIMICIV_PHYSIONET_ROOT"),    # MIMIC-IV raw data (read-only)
 ]
 DATA = REPO / "data"
-MODELS_BSPC = REPO / "bspc" / "models_bspc"
-OUT = REPO / "bspc" / "03_local_results" / "tables"
-LOGDIR = REPO / "bspc" / "03_local_results" / "logs"
+MODELS_BSPC = REPO / "external_validation" / "bspc" / "models_bspc"
+OUT = REPO / "external_validation" / "bspc" / "03_local_results" / "tables"
+LOGDIR = REPO / "external_validation" / "bspc" / "03_local_results" / "logs"
 NAMES = ["map_only", "trend_lr", "xgboost", "sequence"]
 MATCH_GRID = (0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
 MATCH_PRIMARY = 1.5

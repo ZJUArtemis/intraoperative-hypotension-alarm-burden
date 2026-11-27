@@ -6,12 +6,12 @@ Read-only over the frozen project artifacts. Reproduces the KJA headline counts
 from the RETURNED AGGREGATES (MOVER individual data are not on this machine),
 verifies the VitalDB patient-level split, and writes the Stage-1 deliverables:
 
-    bspc/01_audit/01_data_audit.md
-    bspc/01_audit/cohort_flow.csv
-    bspc/01_audit/reproduction_manifest.json
-    bspc/01_audit/diff_vs_kja_v14.md
+    external_validation/bspc/01_audit/01_data_audit.md
+    external_validation/bspc/01_audit/cohort_flow.csv
+    external_validation/bspc/01_audit/reproduction_manifest.json
+    external_validation/bspc/01_audit/diff_vs_kja_v14.md
 
-No raw-data root is written. All outputs go under bspc/01_audit/.
+No raw-data root is written. All outputs go under external_validation/bspc/01_audit/.
 """
 import sys, json, hashlib, platform
 from datetime import datetime
@@ -19,11 +19,11 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
+REPO = HERE.parents[2]
 RAW_ROOTS = [Path("path/to/vitaldb_open_dataset"),
              Path("path/to/other_physionet_mirror"),
              Path("path/to/other_physionet_mirror")]
-OUT = REPO / "bspc" / "01_audit"
+OUT = REPO / "external_validation" / "bspc" / "01_audit"
 
 
 def safe_path(p):
@@ -271,7 +271,7 @@ def _write_diff(a, ok):
         "",
         "MOVER per-window predictions and per-case event timing are individual-level and were "
         "never transferred. Every BSPC endpoint that needs them is implemented in the host "
-        "package `bspc/04_host_package/` and must be run inside the UC Irvine environment; only "
+        "package `external_validation/bspc/04_host_package/` and must be run inside the UC Irvine environment; only "
         "aggregate, n<5-suppressed tables are returned.",
     ]
     safe_path(OUT / "diff_vs_kja_v14.md").write_text("\n".join(lines) + "\n")

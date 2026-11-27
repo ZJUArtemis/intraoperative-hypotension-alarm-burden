@@ -21,9 +21,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
-TAB = REPO / "bspc" / "03_local_results" / "tables"
-FIG = REPO / "bspc" / "03_local_results" / "figures"
+REPO = HERE.parents[2]
+TAB = REPO / "external_validation" / "bspc" / "03_local_results" / "tables"
+FIG = REPO / "external_validation" / "bspc" / "03_local_results" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 
 # colour-blind-safe palette (Wong)
