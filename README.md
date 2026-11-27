@@ -2,6 +2,8 @@
 
 Analysis code for *Model complexity and alarm burden in intraoperative hypotension prediction: a two-cohort study*. Models were developed on VitalDB. The MOVER evaluation is exploratory and post hoc because external results had been examined before the primary analysis choices were finalized.
 
+See [STEPS.md](STEPS.md) for the run order, inputs, expected outputs and verification limits.
+
 ## Analysis entry points
 
 | Stage | Source |
