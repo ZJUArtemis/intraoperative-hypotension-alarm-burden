@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-bspc_05_figures.py | Topic 1 (1015_v1) | BSPC manuscript figures from result CSVs.
+plot_results.py | Topic 1 (1015_v1) | BSPC manuscript figures from result CSVs.
 
 Reads whichever result tables exist (local VitalDB now; the same filenames arrive
 from the MOVER host later) and writes 300-dpi, colour-blind-safe figures:
@@ -21,9 +21,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
-TAB = REPO / "external_validation" / "bspc" / "03_local_results" / "tables"
-FIG = REPO / "external_validation" / "bspc" / "03_local_results" / "figures"
+REPO = HERE.parent
+TAB = REPO / "outputs" / "internal_validation" / "tables"
+FIG = REPO / "outputs" / "internal_validation" / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 
 # colour-blind-safe palette (Wong)

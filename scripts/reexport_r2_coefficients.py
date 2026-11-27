@@ -21,13 +21,13 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "bspc" / "04_host_package"))
+sys.path.insert(0, str(ROOT / "external_validation"))
 
 from common.recal_export import recal_export_fields, historical_export_fields
 
 
 def _load_evallib():
-    import bspc_evallib as EV
+    import evaluation as EV
     return EV
 
 

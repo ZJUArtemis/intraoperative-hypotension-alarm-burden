@@ -10,10 +10,10 @@ Analysis code for *Model complexity and alarm burden in intraoperative hypotensi
 | VitalDB splitting, training and internal evaluation | `scripts/L2_split_and_freeze.py`, `scripts/L3_train.py`, `scripts/L4_internal_eval.py` |
 | MOVER release to intermediate tables | `mover_preprocessing/phase0c/` |
 | Historical MOVER S5 cohort selection | `mover_preprocessing/s5_cohort_gate/` |
-| Horizon-specific model training | [Training script](external_validation/bspc/02_code/bspc_02_train_horizons.py) |
-| Internal alarm evaluation and burden-matched analysis | [Local evaluation](external_validation/bspc/02_code/bspc_03_local_eval.py), [burden-matched analysis](external_validation/bspc/02_code/burden_matched/bspc_04_local_burden_matched.py) |
-| External validation, recalibration and alarm evaluation | [Recorded host driver](external_validation/bspc/04_host_package/bspc_host_run.py), [v3 host driver](external_validation/bspc/04_host_package/bspc_host_run_v3.py) |
-| Follow-up H5 verification | [H5 re-export](external_validation/bspc/04_host_package/run_h5_primary_reexport.py), [November Air adapter](external_validation/air_local_adapter_v3_20261116/run_local_v3.py) |
+| Horizon-specific model training | [Training script](external_validation/train_horizon_models.py) |
+| Internal alarm evaluation and burden-matched analysis | [Local evaluation](external_validation/evaluate_internal.py), [burden-matched analysis](external_validation/evaluate_matched_burden.py) |
+| External validation, recalibration and alarm evaluation | [Recorded host driver](external_validation/evaluate_external_historical.py), [v3 host driver](external_validation/evaluate_external.py) |
+| Follow-up H5 verification | [H5 re-export](external_validation/reexport_h5_results.py), [Validation adapter](external_validation/validation_adapter.py) |
 | Event labels, windows and alarm matching | `src/common/events.py` and the alarm evaluators under `src/common/` |
 
 ## Data and environment

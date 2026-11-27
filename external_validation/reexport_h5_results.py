@@ -11,7 +11,7 @@ Completion footer (required):
   AIR_H5_REEXPORT_STATUS=BLOCKED_<reason>
 
 Environment (typical):
-  BJAN_CODE_PACKAGE   isol or v3 code package (must contain bspc_host_run_v3.py, evallib, src)
+  BJAN_CODE_PACKAGE   repository root containing the shared src/ modules
   BJAN_HIST_HOST_PACKAGE  October host package root on Air
   BJAN_AIR_CACHE      prediction/window cache directory
   BJAN_DATASETS_PKL   mover_datasets.pkl
@@ -37,8 +37,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-PACKAGE_ROOT = HERE.parents[2]
-ISOL = HERE.parent
+PACKAGE_ROOT = HERE.parent
 
 
 def log(msg):
@@ -57,27 +56,15 @@ def sha256_file(p: Path):
 
 def setup_paths(args):
     pkg = Path(args.code_package).resolve()
-    sys.path.insert(0, str(pkg / "src"))
-    host_driver = pkg / "external_validation" / "bspc" / "04_host_package"
-    if not host_driver.is_dir():
-        host_driver = pkg / "bspc" / "04_host_package"
-    sys.path.insert(0, str(host_driver))
-    adapter = pkg / "external_validation" / "air_local_adapter_v3_20261116"
-    if not adapter.is_dir():
-        adapter = ISOL / "air_adapter_v3_20261116"
-    sys.path.insert(0, str(adapter))
-    # also allow historical host package src if v3 package not fully present
     hist = Path(args.hist_package).resolve() if args.hist_package else None
-    if hist:
-        sys.path.insert(0, str(hist / "src"))
-        sys.path.insert(0, str(hist))
-        sys.path.insert(0, str(hist / "bspc" / "04_host_package") if (hist / "bspc" / "04_host_package").exists() else str(hist))
+    sys.path.insert(0, str(pkg / "src"))
+    sys.path.insert(0, str(HERE))
     return pkg, hist
 
 
 def load_driver():
     # Prefer v3 driver / evallib / recal_export
-    import bspc_evallib as EV
+    import evaluation as EV
     try:
         from common.recal_export import recal_export_fields, historical_export_fields
     except ImportError:
@@ -191,18 +178,18 @@ def get_predictions(mdir, names, ds, cache, sequence_worker=None, models_py_dir=
 def resolve_simulator(EV):
     # import adapter helper if present
     try:
-        from run_local_v3 import resolve_simulator as _res, attach_native_simulator
+        from validation_adapter import resolve_simulator as _res, attach_native_simulator
         dylib, rec = _res()
         if rec.get("simulator") == "native_dylib" and dylib is not None:
             attach_native_simulator(Path(dylib))
             rec["attached"] = True
         else:
             rec["attached"] = False
-            rec["simulator"] = rec.get("simulator") or "python_reference_bspc_evallib._sim_prepared"
+            rec["simulator"] = rec.get("simulator") or "python_reference_evaluation._sim_prepared"
         return rec
     except Exception as e:
         return {
-            "simulator": "python_reference_bspc_evallib._sim_prepared",
+            "simulator": "python_reference_evaluation._sim_prepared",
             "attached": False,
             "adapter_import_error": f"{type(e).__name__}: {e}",
             "note": "Falling back to evallib Python simulator. Historical dylib not claimed.",
@@ -248,7 +235,7 @@ def main():
     ap.add_argument("--datasets", default=os.environ.get("BJAN_DATASETS_PKL", ""))
     ap.add_argument("--models-h5", default=os.environ.get("BJAN_MODELS_H5", ""))
     ap.add_argument("--out", default=os.environ.get("BJAN_VERIFY_OUT", ""))
-    ap.add_argument("--baseline-dir", default=str(ISOL / "baselines"))
+    ap.add_argument("--baseline-dir", default=str(HERE / "baselines"))
     ap.add_argument("--do-ffill1", action="store_true", help="optional subsequent ffill1 path; off by default")
     ap.add_argument("--sequence-worker", default=os.environ.get("BJAN_SEQUENCE_WORKER", ""))
     ap.add_argument("--models-py-dir", default=os.environ.get("BJAN_MODELS_PY_DIR", ""))
@@ -261,7 +248,7 @@ def main():
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(message)s",
-        handlers=[logging.FileHandler(out / "run_h5_primary_reexport.log"), logging.StreamHandler()],
+        handlers=[logging.FileHandler(out / "reexport_h5_results.log"), logging.StreamHandler()],
     )
     started = datetime.now().strftime("%Y-%m-%d %H:%M:%S %z")
     log(f"START H5 primary re-export started={started}")
@@ -309,6 +296,7 @@ def main():
     if models_h5 is None or not models_h5.exists():
         for cand in [
             Path(args.hist_package) / "models_bspc" / "H5" if args.hist_package else None,
+            HERE / "models_by_horizon" / "H5",
             pkg / "bspc" / "models_bspc" / "H5",
         ]:
             if cand is not None and (cand / "model_manifest.json").exists():

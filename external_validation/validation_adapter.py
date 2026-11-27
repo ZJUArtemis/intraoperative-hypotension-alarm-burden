@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""New 2026-11-16 Air adapter. Historical run_local.py is not modified.
+"""Validation adapter for the 16 November 2026 follow-up.
 
 Explicitly binds the v3 host driver (R2 export mapping). Intended for a later full host run if needed.
-The primary H5 re-export uses bspc/04_host_package/run_h5_primary_reexport.py and
+The primary H5 re-export uses reexport_h5_results.py and
 does not require this file to overwrite any historical entry point.
 """
 import os, sys, logging, ctypes, subprocess
@@ -10,17 +10,13 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-PKG = Path(os.environ.get("BJAN_CODE_PACKAGE") or HERE.parents[1])
-HOST_DRIVER = PKG / "external_validation" / "bspc" / "04_host_package"
-if not HOST_DRIVER.is_dir():
-    HOST_DRIVER = PKG / "bspc" / "04_host_package"
+PKG = Path(os.environ.get("BJAN_CODE_PACKAGE") or HERE.parent)
 sys.path.insert(0, str(PKG / "src"))
-sys.path.insert(0, str(HOST_DRIVER))
 sys.path.insert(0, str(HERE))
 
-# Explicit new-driver import (not bspc_host_run).
-import bspc_host_run_v3 as D  # noqa: E402
-import bspc_evallib as E  # noqa: E402
+# Explicit new-driver import (not evaluate_external_historical).
+import evaluate_external as D  # noqa: E402
+import evaluation as E  # noqa: E402
 from common import events  # noqa: E402
 from common.ffill1_corrected import ffill_one as ffill_one_corrected  # noqa: E402
 
@@ -72,11 +68,11 @@ def resolve_simulator():
             "unless the path and hash are shown to match that binary."
         )
         return dylib, rec
-    rec["simulator"] = "python_reference_bspc_evallib._sim_prepared"
+    rec["simulator"] = "python_reference_evaluation._sim_prepared"
     rec["note"] = (
         "Historical alarm_fast.dylib was not found. alarm_fast.cpp is available "
         "but no usable dylib was produced. Falling back to the reference Python "
-        "simulator in bspc_evallib._sim_prepared."
+        "simulator in evaluation._sim_prepared."
     )
     return None, rec
 
@@ -130,7 +126,7 @@ def attach_native_simulator(dylib_path: Path):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     print("This file is the v3 adapter binder, not the primary H5 re-export entry point.")
-    print("Use bspc/04_host_package/run_h5_primary_reexport.py on the Air machine.")
+    print("Use reexport_h5_results.py for the follow-up verification.")
     print("Imported driver:", getattr(D, "__file__", D))
     _maybe_patch_ffill(False)
     _, rec = resolve_simulator()

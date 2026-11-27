@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-bspc_03_local_eval.py | Topic 1 (1015_v1) | BSPC local (VitalDB) evaluation.
+evaluate_internal.py | Topic 1 (1015_v1) | BSPC local (VitalDB) evaluation.
 
 Produces the INTERNAL half of BSPC Experiments A-D on the frozen VitalDB split.
 The identical evaluation functions are shipped in the host package so the MOVER
@@ -22,7 +22,7 @@ Experiment D  robustness: strict vs ffill1 input scheme; current-MAP strata;
               silence 5/10/15; two-consecutive-high confirmation. All strategy
               choices made on VAL and applied once to TEST.
 
-Outputs -> external_validation/bspc/03_local_results/tables/*.csv (+ figures/*.pdf via bspc_05_figures)
+Outputs -> outputs/internal_validation/tables/*.csv (+ figures/*.pdf via plot_results)
 """
 import sys, json, argparse, logging, time
 from datetime import datetime
@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parent
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 
@@ -38,7 +38,7 @@ from common.events import TaskSpec
 from common.windows import build_dataset
 from common import predictors as P
 from common import alarm_eval as AE
-from bspc_evallib import (BUDGETS, BUDGET_PRIMARY, LEAD_K_PRIMARY, N_BOOT, SEED, SILENCE_GRID,
+from evaluation import (BUDGETS, BUDGET_PRIMARY, LEAD_K_PRIMARY, N_BOOT, SEED, SILENCE_GRID,
                           discrim_calib_row, fit_intercept, fit_intercept_slope,
                           logit, expit, budget_table_for_models, paired_bootstrap,
                           map_strata_table, scheme_coverage, confirm2_scores,
@@ -49,9 +49,9 @@ RAW_ROOTS = [Path("path/to/vitaldb_open_dataset"),
              Path("path/to/other_physionet_mirror")]
 DATA = REPO / "data"
 MODELS_FROZEN = REPO / "models"                 # weighted (KJA) H=5
-MODELS_BSPC = REPO / "external_validation" / "bspc" / "models_bspc"     # unweighted per horizon
-OUT = REPO / "external_validation" / "bspc" / "03_local_results" / "tables"
-LOGDIR = REPO / "external_validation" / "bspc" / "03_local_results" / "logs"
+MODELS_BSPC = HERE / "models_by_horizon"     # unweighted per horizon
+OUT = REPO / "outputs" / "internal_validation" / "tables"
+LOGDIR = REPO / "outputs" / "internal_validation" / "logs"
 NAMES = ["map_only", "trend_lr", "xgboost", "sequence"]
 
 

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-bspc_evallib.py | Topic 1 (1015_v1) | SHARED BSPC evaluation library.
+evaluation.py | Topic 1 (1015_v1) | SHARED BSPC evaluation library.
 
 This file is the single source of truth for every BSPC endpoint. It is imported
 unchanged by (a) the local VitalDB driver and (b) the MOVER host package, so the

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-bspc_host_run.py | Topic 1 (1015_v1) | MOVER host driver for BSPC Experiments A-D.
+evaluate_external_historical.py | Topic 1 (1015_v1) | MOVER host driver for BSPC Experiments A-D.
 
 ====================================================================================
 RUN INSIDE THE UC IRVINE MOVER HOST ENVIRONMENT ONLY.
@@ -14,7 +14,7 @@ Consumes the SAME datasets pickle the earlier validation stages built on the hos
 patient_group_id, t, event_starts) and the FROZEN model bundles. For every horizon
 H in {5,10,15} it builds windows with the frozen label logic from the per-case
 minute data retained in the pickle, predicts with the frozen UNWEIGHTED family,
-and evaluates with the SHARED library bspc_evallib.py (identical to the local
+and evaluates with the SHARED library evaluation.py (identical to the local
 VitalDB run).
 
 Analyses:
@@ -30,9 +30,9 @@ Analyses:
      contrast XGBoost - MAP-only and every secondary contrast, at each budget.
 
 USAGE (repo root on the host):
-  python external_validation/bspc/04_host_package/bspc_host_run.py \
+  python external_validation/evaluate_external_historical.py \
       --datasets outputs/mover_datasets.pkl \
-      --models_bspc external_validation/bspc/models_bspc \
+      --models-by-horizon external_validation/models_by_horizon \
       --models_frozen models \
       --out outputs/bspc_host_return
 
@@ -50,7 +50,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 # common/ lives at src/common. In the shipped package it sits next to this file
 # (HERE/src), in the current repository root, or in the earlier package layout.
-for _cand in (HERE / "src", HERE.parents[2] / "src", HERE.parents[1] / "src"):
+for _cand in (HERE / "src", HERE.parent / "src"):
     if (_cand / "common").is_dir():
         sys.path.insert(0, str(_cand))
         break
@@ -59,7 +59,7 @@ from common.events import TaskSpec
 from common.windows import build_dataset
 from common import predictors as P
 from common import alarm_eval as AE
-import bspc_evallib as EV
+import evaluation as EV
 
 SUPPRESS_N = 5
 NAMES = ["map_only", "trend_lr", "xgboost", "sequence"]
@@ -95,7 +95,7 @@ def predict_dir(model_dir, ds, names=NAMES):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", required=True)
-    ap.add_argument("--models_bspc", required=True, help="dir with H5/H10/H15 unweighted bundles")
+    ap.add_argument("--models-by-horizon", "--models_bspc", dest="models_by_horizon", required=True, help="dir with H5/H10/H15 unweighted bundles")
     ap.add_argument("--models_frozen", default="", help="weighted H=5 bundles for the ablation")
     ap.add_argument("--minutes_pickle", default="", help="optional per-case minute arrays for H=10/15 relabel")
     ap.add_argument("--out", default="outputs/bspc_host_return")
@@ -126,7 +126,7 @@ def main():
     if args.dry_run:
         log("DRY RUN: reproduction gate SKIPPED (synthetic smoke-test only)")
     else:
-        audit = _reproduction_gate(datasets, Path(args.models_bspc), Path(args.models_frozen), out)
+        audit = _reproduction_gate(datasets, Path(args.models_by_horizon), Path(args.models_frozen), out)
         if not audit["passed"]:
             log(f"FATAL reproduction gate FAILED: {json.dumps(audit, indent=2)}")
             raise SystemExit(2)
@@ -139,7 +139,7 @@ def main():
         log(f"=== H={H} ===")
         dsm = subsets_from(datasets, minutes_map, spec)
         ds_cal, ds_test = dsm["cal"], dsm["test"]
-        mdir = Path(args.models_bspc) / f"H{H}"
+        mdir = Path(args.models_by_horizon) / f"H{H}"
         if not (mdir / "model_manifest.json").exists():
             log(f"  no BSPC models for H={H} at {mdir}; skipping")
             continue
@@ -176,7 +176,7 @@ def main():
     dsm = subsets_from(datasets, minutes_map, spec)
     ds_cal, ds_test = dsm["cal"], dsm["test"]
     rows = []
-    fams = [("unweighted", Path(args.models_bspc) / "H5", NAMES)]
+    fams = [("unweighted", Path(args.models_by_horizon) / "H5", NAMES)]
     if args.models_frozen:
         fams.append(("weighted", Path(args.models_frozen), ["xgboost", "sequence"]))
     for variant, mdir, names in fams:
@@ -199,8 +199,8 @@ def main():
 
     # ---- D: robustness at H=5 ----
     rob = []
-    pa = predict_dir(Path(args.models_bspc) / "H5", ds_cal)
-    pt = predict_dir(Path(args.models_bspc) / "H5", ds_test)
+    pa = predict_dir(Path(args.models_by_horizon) / "H5", ds_cal)
+    pt = predict_dir(Path(args.models_by_horizon) / "H5", ds_test)
     pa["map_rule"] = AE.map_rule_scores(ds_cal); pt["map_rule"] = AE.map_rule_scores(ds_test)
 
     if minutes_map is not None:
@@ -208,8 +208,8 @@ def main():
         # rebuild with ffill input scheme
         dsm_f = {k: build_dataset(minutes_map[k], TaskSpec(horizon=5), allow_ffill=True)
                  for k in ("cal", "test")}
-        pa_f = predict_dir(Path(args.models_bspc) / "H5", dsm_f["cal"])
-        pt_f = predict_dir(Path(args.models_bspc) / "H5", dsm_f["test"])
+        pa_f = predict_dir(Path(args.models_by_horizon) / "H5", dsm_f["cal"])
+        pt_f = predict_dir(Path(args.models_by_horizon) / "H5", dsm_f["test"])
         pa_f["map_rule"] = AE.map_rule_scores(dsm_f["cal"])
         pt_f["map_rule"] = AE.map_rule_scores(dsm_f["test"])
         cov = EV.scheme_coverage(ds_test, dsm_f["test"], minutes_map["test"])

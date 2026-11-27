@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-bspc_04_local_burden_matched.py | Topic 1 (1015_v1) | BJAN v10.
+evaluate_matched_burden.py | Topic 1 (1015_v1) | BJAN v10.
 
 Internal (VitalDB) counterpart of the MOVER host ADDENDUM 3 burden-matched analysis.
 The host addendum could only be run on the governed MOVER environment; the identical
@@ -30,7 +30,7 @@ WHAT IT DOES (no retraining, no edit to any frozen file)
 All alarm logic is the frozen EV.prepare_cases / EV._sim_prepared path, so every number
 is produced by the same code as the published internal and external tables.
 
-Outputs -> external_validation/bspc/03_local_results/tables/
+Outputs -> outputs/internal_validation/tables/
     table_operating_curve_vitaldb.csv
     table_monotonicity_vitaldb.csv
     table_burden_matched_vitaldb.csv
@@ -53,7 +53,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[3]
+REPO = HERE.parent
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 
@@ -61,7 +61,7 @@ from common.events import TaskSpec
 from common.windows import build_dataset
 from common import predictors as P
 from common import alarm_eval as AE
-import bspc_evallib as EV
+import evaluation as EV
 
 # RAW_ROOTS: host-specific paths to read-only raw data roots.
 # These paths are environment-specific and are not included in this package.
@@ -72,9 +72,9 @@ RAW_ROOTS = [
     Path("path/to/MIMICIV_PHYSIONET_ROOT"),    # MIMIC-IV raw data (read-only)
 ]
 DATA = REPO / "data"
-MODELS_BSPC = REPO / "external_validation" / "bspc" / "models_bspc"
-OUT = REPO / "external_validation" / "bspc" / "03_local_results" / "tables"
-LOGDIR = REPO / "external_validation" / "bspc" / "03_local_results" / "logs"
+MODELS_BSPC = HERE / "models_by_horizon"
+OUT = REPO / "outputs" / "internal_validation" / "tables"
+LOGDIR = REPO / "outputs" / "internal_validation" / "logs"
 NAMES = ["map_only", "trend_lr", "xgboost", "sequence"]
 MATCH_GRID = (0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
 MATCH_PRIMARY = 1.5
@@ -319,11 +319,11 @@ def main():
             "n_boot": args.n_boot, "seed": SEED, "n_thr": args.n_thr,
             "match_grid": list(MATCH_GRID), "match_primary": MATCH_PRIMARY,
             "horizons": meta_h,
-            "frozen_files_unchanged": ["bspc_evallib.py", "src/common", "model bundles"],
+            "frozen_files_unchanged": ["evaluation.py", "src/common", "model bundles"],
             "note": "Local counterpart of the MOVER host ADDENDUM 3. Operating curve is "
                     "DESCRIPTIVE (traced on the frozen held-out test split); it supplements "
                     "and does not replace the prespecified val-selected primary operating "
-                    "point in bspc_03_local_eval.py."}
+                    "point in evaluate_internal.py."}
     with open(OUT / "RUN_META_burden_matched_vitaldb.json", "w") as f:
         json.dump(meta, f, indent=2)
     logging.info("burden-matched tables written to " + str(OUT))

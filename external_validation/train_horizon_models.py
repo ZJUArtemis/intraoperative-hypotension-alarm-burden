@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-bspc_02_train_horizons.py | Topic 1 (1015_v1) | BSPC Stage 2-3 model training.
+train_horizon_models.py | Topic 1 (1015_v1) | BSPC Stage 2-3 model training.
 
 Trains the UNWEIGHTED model family (BSPC primary) independently for each prediction
 horizon H in {5, 10, 15} on the FROZEN VitalDB patient-level split, with every other
@@ -16,11 +16,11 @@ Weighted (class-weighted) variants are NOT retrained here: for H=5 the frozen
 weighted bundles already exist under models/ and are used only as the mechanism
 ablation (BSPC §4). For H=10/15 the ablation is reported as not run (stated).
 
-Outputs: models_bspc/H{h}/{map_only,trend_lr,xgboost,sequence}/ + bundle.json,
-         models_bspc/manifest_H{h}.json, plus val-frozen thresholds under
-         models_bspc/thresholds_H{h}.json (target window sensitivity 0.80, VAL only).
+Outputs: external_validation/models_by_horizon/H{h}/{map_only,trend_lr,xgboost,sequence}/ + bundle.json,
+         external_validation/models_by_horizon/manifest_H{h}.json, plus val-frozen thresholds under
+         external_validation/models_by_horizon/thresholds_H{h}.json (target window sensitivity 0.80, VAL only).
 
-Usage: python external_validation/bspc/02_code/bspc_02_train_horizons.py [--horizons 5 10 15]
+Usage: python external_validation/train_horizon_models.py [--horizons 5 10 15]
 """
 import sys, json, argparse, logging
 from datetime import datetime
@@ -28,15 +28,15 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parent
 sys.path.insert(0, str(REPO / "src"))
 
 RAW_ROOTS = [Path("path/to/vitaldb_open_dataset"),
              Path("path/to/other_physionet_mirror"),
              Path("path/to/other_physionet_mirror")]
 DATA = REPO / "data"
-OUTMODELS = REPO / "external_validation" / "bspc" / "models_bspc"
-LOGDIR = REPO / "external_validation" / "bspc" / "03_local_results" / "logs"
+OUTMODELS = HERE / "models_by_horizon"
+LOGDIR = REPO / "outputs" / "internal_validation" / "logs"
 SEED = 42
 TARGET_SENS = 0.80
 
