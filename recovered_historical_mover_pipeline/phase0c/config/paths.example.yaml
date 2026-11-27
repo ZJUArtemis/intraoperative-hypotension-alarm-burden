@@ -1,0 +1,4 @@
+flowsheets: path/to/Epic_flowsheets_cleaned.tar.gz
+emr: path/to/EPIC_EMR.tar.gz
+out: outputs
+work: work

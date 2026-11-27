@@ -1,0 +1,14 @@
+# Copy to paths.yaml and edit for the local machine / MOVER host.
+# This candidate package ships placeholders only. Do not commit machine-specific absolute paths.
+
+vitaldb:
+  root: path/to/vitaldb_open_dataset
+  minutes_out: data/vitaldb_minutes_1015v1.parquet
+  cases_out: data/vitaldb_cases_1015v1.csv
+
+mover:
+  signal_minutes: path/to/mover_signal_minutes.parquet
+  case_covariates: path/to/mover_case_covariates.csv
+
+output_dir: outputs
+models_dir: models

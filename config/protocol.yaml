@@ -1,0 +1,51 @@
+# Frozen protocol parameters (Topic1_1015_Research_Plan_v1, Section 5-6).
+# Changing any value here after model-performance unblinding REQUIRES a version bump
+# and a documented reason.
+
+task:
+  thresh: 65.0          # MAP < thresh is a "low" minute (primary)
+  min_len: 2            # sustained adjacent valid minutes = an event
+  horizon: 5            # predict new event start within t+1..t+H (primary)
+  history: 20           # observation window length (minutes)
+  risk_map_min: 65.0    # current & previous minute MAP must be >= this to be at risk
+
+quality:
+  map_min: 20.0
+  map_max: 250.0
+  hr_min: 20.0
+  hr_max: 200.0
+
+cohort:
+  min_age: 18
+  min_duration_min: 60
+  require_arterial_map: true
+  restrict_non_cardiac: false   # applied at analysis if cardiac flag reliable in BOTH centers
+
+split:
+  seed: 42
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  group_key: patient_group_id   # leak-free: split by patient, not case
+
+missing_scheme:
+  primary: strict               # 20-min window fully observed
+  sensitivity: ffill1           # <=1-min forward-fill on INPUT only; never fill labels
+
+sensitivity_tasks:
+  horizons: [5, 10, 15]
+  risk_map_min_variants: [65.0, 70.0, 75.0]
+  label_variants:
+    - {name: primary_65_2min, thresh: 65.0, min_len: 2}
+    - {name: single_65,       thresh: 65.0, min_len: 1}
+    - {name: severe_60_2min,  thresh: 60.0, min_len: 2}
+
+bootstrap:
+  n_boot: 2000
+  seed: 42
+  cluster: patient_group_id
+
+alarms:
+  silence_min: 10
+  match_window: 5
+  target_sensitivity: 0.80

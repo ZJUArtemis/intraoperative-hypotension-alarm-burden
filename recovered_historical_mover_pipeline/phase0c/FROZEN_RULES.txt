@@ -1,0 +1,16 @@
+MOVER Phase 0c frozen rebuild (v0c)
+R1 intra-op rows only (RECORD_TYPE == INTRA-OP)
+R2 valid unambiguous window: IN_OR/OUT_OR parse, IN < OUT; conflicting MRN/windows excluded
+R3 RECORDED_TIME within [IN_OR_DTTM, OUT_OR_DTTM] inclusive
+R4 MAP-ART A-line numeric; Heart Rate numeric; BP-ART A-line 'SBP/DBP' both numeric
+R5 case-minute aggregation: LAST by RECORDED_TIME, ties by archive order (median variant for M5)
+R6 offsets = tsec//60 - in_sec//60 (integer minutes from floor(IN_OR_DTTM))
+R7 no gap filling; emitted rows are exactly observed minutes with >=1 value
+R8 candidate cases have >=1 finite MAP; retain ALL observed signal minutes in those cases, including missing MAP
+
+This rebuild uses LAST-by-timestamp aggregation and offsets from floor(IN_OR_DTTM).
+Corrected production Phase0b script was located and its hash matches the prior report.
+This file, its sibling 02_flowsheet_pass.py (sha256 in
+02_flowsheet_pass.json), and the rules above are the provenance record going forward.
+Median-variant aggregates for the same minutes are summarised in the M5 section of
+the report; they are not exported row-level.

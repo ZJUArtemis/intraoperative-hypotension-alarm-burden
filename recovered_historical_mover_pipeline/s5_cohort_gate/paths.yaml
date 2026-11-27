@@ -1,0 +1,17 @@
+# Copy to paths.yaml and edit for the local machine / MOVER server.
+# NEVER hardcode server directories inside src/. All paths come from here.
+
+vitaldb:
+  # local only — not needed on MOVER
+  root: path/to/REDACTED_USER_HOME/vitaldb/physionet.org/files/vitaldb/1.0.0
+  minutes_out: data/vitaldb_minutes_1015v1.parquet
+  cases_out: data/vitaldb_cases_1015v1.csv
+
+mover:
+  # EDIT on the MOVER server to point at the real bundle. Example uses the
+  # Phase0c-style standard tables; raw-table extraction only if preflight needs it.
+  signal_minutes: path/to/REDACTED_MOVER_MOUNT/analysis/topic8/mover_phase0c_package/outputs/new_bundle/mover_signal_minutes.parquet
+  case_covariates: path/to/REDACTED_MOVER_MOUNT/analysis/topic8/mover_phase0c_package/outputs/new_bundle/mover_case_covariates.csv
+
+output_dir: outputs
+models_dir: models

@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store
+/config/paths.yaml
+/recovered_historical_mover_pipeline/phase0c/config/paths.yaml
+data/
+outputs/
+logs/
+work/
+*.log
+*.parquet
+*.pkl
+*.pth
+*.npz
+*.tar.gz

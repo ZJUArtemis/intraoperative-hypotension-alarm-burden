@@ -1,0 +1,12 @@
+# Topic1 1015_v1 — resolved versions of imported libraries (reference lock).
+# Generated on 2026-10-15 from the 'ana' env. MOVER server need not match exactly,
+# but these are the versions the frozen bundles were produced/tested with.
+numpy==1.26.4
+pandas==2.3.3
+scikit-learn==1.7.2
+scipy==1.15.3
+xgboost==3.1.3
+torch==1.12.1+cu113
+statsmodels==0.14.6
+pyarrow==22.0.0
+pyyaml==6.0.3
